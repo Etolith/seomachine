@@ -1,0 +1,235 @@
+# SEO Graph Schema
+
+## Input Schema
+
+### Content files
+- `content/blog/**/*.mdx`
+- `content/compare/*.mdx`
+
+Parsed fields:
+- Frontmatter: `title`, `description`, `relatedPosts[].href`, `competitor`.
+- Body links:
+  - Markdown links: `[text](href)`
+  - HTML links: `<a href="...">`
+
+### Context files
+- `context/entity-registry.json`
+  - stable IDs, aliases, named-entity/concept classification, canonical owners,
+    authoritative identity URLs, verification status, and controlled relationships
+- `context/target-keywords.md`
+  - keyword terms and optional search volume from bullet lists
+  - cluster mappings from `### Cluster ...` blocks
+- `context/internal-links-map.md`
+  - markdown bullets in form `[Title] -> /blog/...`
+- `topics/queue.md`
+  - checklist format `- [ ] topic` or `- [x] topic`
+- `topics/used.md`
+  - bullet list of used topic titles
+- optional keyword planner CSV
+  - keyword column guessed from headers containing `keyword`, `search term`, `query`, or `term`
+  - volume column guessed from headers containing `avg. monthly searches`, `search volume`, `monthly`, or `volume`
+
+## Graph Model
+
+### Node types
+- `page`
+  - `node_id`: `page:/blog/...` or `page:/compare/...`
+  - `page_type`: `blog` or `compare`
+  - `title`, `url_path`, `file_path`
+- `named_entity`
+  - people, organizations, places, products and standards
+- `concept`
+  - domain concepts, methods, situations, and audiences
+  - curated nodes use `entity:registry:<stable_id>`; unreviewed extraction falls back to
+    `entity:wd:<wikidata_id>` or `entity:name:<slug>`
+  - `title`, `entity_type`, `same_as`, `wikidata_id`
+- `cluster`
+  - `node_id`: `cluster:<slug>`
+  - `label`
+- `keyword`
+  - `node_id`: `keyword:<slug>`
+  - `label`
+
+### Edge types
+- `internal_link`
+  - source/target are `page` nodes
+  - directed link from source page to target page
+- `topical_cluster`
+  - source is `page`, target is `cluster`
+- `topical_keyword`
+  - source is `page`, target is `keyword`
+- `mentions_entity`
+  - source is `page`, target is `entity`
+  - includes confidence + extraction evidence fields
+- `entity_related`
+  - source/target are `entity` nodes linked by co-occurrence on pages
+
+Common edge fields:
+- `source`
+- `target`
+- `relation`
+- `weight`
+- `confidence`
+- `evidence`
+
+## Output File Schema
+
+### `research/seo-graph-nodes-YYYY-MM-DD.csv`
+Columns:
+- `node_id`
+- `node_type`
+- `page_type`
+- `title`
+- `url_path`
+- `file_path`
+- `due_date`
+- `entity_type`
+- `same_as`
+- `wikidata_id`
+- `entity_category`
+- `canonical_owner`
+- `official_url`
+- `verification_status`
+
+### `research/seo-entity-quality-YYYY-MM-DD.csv`
+One row per curated registry entry. Scores canonical ownership, external resolution,
+contextual authority, supporting-page coverage, registry consistency, and official
+sources. `priority_gap` states the next concrete repair.
+
+### `research/seo-graph-edges-YYYY-MM-DD.csv`
+Columns:
+- `source`
+- `target`
+- `relation`
+- `weight`
+- `confidence`
+- `evidence`
+
+### `research/seo-cannibalization-YYYY-MM-DD.csv`
+Columns:
+- `group_id`
+- `page_a`, `page_b`
+- `title_a`, `title_b`
+- `page_type_a`, `page_type_b`
+- `intent_a`, `intent_b`
+- `title_similarity`
+- `keyword_overlap`
+- `entity_overlap`
+- `shared_keywords`
+- `shared_entities`
+- `risk`
+- `score`
+- `reason`
+- `recommended_action`
+
+### `research/seo-canonical-conflicts-YYYY-MM-DD.csv`
+Columns:
+- `page_a`, `page_b`
+- `intent_a`, `intent_b`
+- `semantic_overlap`
+- `title_similarity`
+- `keyword_overlap`
+- `entity_overlap`
+- `severity`, `severity_score`
+- `suggested_action`
+- `canonical_target`
+- `rationale`
+
+### `research/seo-anchor-relevance-YYYY-MM-DD.csv`
+Columns:
+- `source_url`, `target_url`
+- `anchor_text`, `source_type`
+- `anchor_quality_score`
+- `semantic_relevance_score`
+- `descriptiveness_score`
+- `is_generic`, `is_weak_anchor`
+- `suggested_anchor`
+- `shared_keywords`, `shared_entities`
+
+### `research/seo-hub-link-opportunities-YYYY-MM-DD.csv`
+Columns:
+- `cluster`
+- `source_url`
+- `hub_url`
+- `hub_title`
+- `shared_keywords`, `shared_entities`
+- `priority`
+- `recommended_anchor`
+- `evidence`
+
+### `research/seo-serp-semantic-gap-YYYY-MM-DD.csv`
+Columns:
+- `query`, `query_volume`
+- `dimension` (`topic` or `entity`)
+- `term`
+- `site_coverage`, `competitor_coverage`, `gap_score`
+- `priority`, `confidence`
+- `impact_note`, `missing_section`
+- `source`, `fetch_error`
+- `competitor_evidence`, `site_evidence`
+
+### `research/seo-graph-report-YYYY-MM-DD.md`
+Required sections:
+- Top 20 authority pages (in-degree/out-degree/PageRank)
+- Top orphan/link-gap pages
+- Cluster coverage by page type
+- Missing reciprocal links with one concrete recommendation per comparison page
+- Cannibalization table
+- Next 10 topics from queue minus used
+
+### `research/seo-graph-YYYY-MM-DD.gexf`
+GEXF graph export for Gephi/Cytoscape visualization.
+
+### `research/seo-graph-YYYY-MM-DD.html`
+Interactive browser visualization generated by `scripts/render_seo_graph_html.py`.
+
+### `research/seo-authority-consensus-scores-YYYY-MM-DD.csv`
+
+The authority audit schema is currently `site-seo-authority-consensus/v2`. In addition to the five component scores, it records `owner_selection_score`, `owner_margin`, `ownership_status`, and `runner_up_url` so ambiguous canonicals are reviewable rather than silently accepted. `serp_alignment_status` and `priority_action` keep canonical selection separate from coverage of the current result-set consensus.
+One row per audited query and canonical Site owner. Important columns:
+- `internal_pagerank`, `internal_authority_score`
+- `topical_relevance_score`
+- `external_authority_score`
+- `serp_consensus_coverage`, `source_corroboration_score`, `consensus_score`
+- `distinctiveness_score`, `readiness_score`, `confidence`
+- `missing_consensus_terms`
+- `direct_referring_domains`, `root_referring_domains`, `excluded_spam_backlinks`
+- `serp_evidence_status`, `backlink_evidence_status`
+
+### `research/seo-consensus-terms-YYYY-MM-DD.csv`
+Recurring terms counted across distinct ranking domains:
+- `query`, `owner_url`, `term`
+- `supporting_domain_count`, `serp_domain_count`, `domain_consensus`
+- `supporting_domains`, `example_urls`
+- `owner_covers_term`
+
+### `research/seo-external-topical-map-YYYY-MM-DD.csv`
+Directed edge list containing:
+- `query -> external_page` (`ranks_for`)
+- `external_page -> domain` (`published_by`)
+- `external_page -> consensus_term` (`covers`)
+- `query -> site_page` (`owned_by`)
+- `site_page -> consensus_term` (`covers` when present)
+
+The matching `.gexf` file is the persistent graph representation.
+
+### `research/seo-authority-consensus-evidence-YYYY-MM-DD.json`
+
+The evidence artifact contains replayable `serp_results` and `backlinks` arrays. Pass it back through `--evidence-json` to regenerate scoring and topical-map artifacts without another provider call.
+Sanitized SERP and backlink evidence, the dated paid-call plan, actual provider cost, locale, collection errors, and schema version. It must not contain credentials.
+
+### `research/seo-passage-retrieval-scores-YYYY-MM-DD.csv`
+
+Schema: `site-seo-passage-retrieval/v1`. One row per primary or fan-out query and its best passage on the assigned canonical owner. Important columns:
+
+- `primary_query`, `query`, `scope`, `fanout_quality`, `owner_url`, `ownership_status`
+- `passage_id`, `heading_path`, `h2`, `h3`, `passage_token_count`
+- `bm25_score`, `semantic_score`, `reranker_score`, `reranker_mode`
+- `hybrid_retrieval_score`, `extractability_score`, `passage_readiness_score`
+- `heading_intent`, `direct_answer`, `self_contained`, `contrast_present`, `example_present`
+- `freshness_status`, `age_days`
+- `status`, `recommended_fix`, `answer_preview`
+
+### `research/seo-passage-retrieval-evidence-YYYY-MM-DD.json`
+
+Stores the diagnostic configuration, canonical owner map, reranker mode/error, and complete result rows. Diagnostic windows are not writing targets and must remain explicitly labeled as such.

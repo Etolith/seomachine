@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/novel-topic-candidate-v1.json",
+  "title": "Customer novel topic candidate",
+  "type": "object",
+  "required": ["candidate", "track", "source"],
+  "properties": {
+    "candidate": { "type": "string", "minLength": 2 },
+    "track": {
+      "type": "string",
+      "enum": ["search-demand", "competitor", "audience", "proprietary"]
+    },
+    "source": { "type": "string", "minLength": 1 },
+    "source_url": { "type": ["string", "null"] },
+    "collected_at": { "type": ["string", "null"] },
+    "parent_cluster": { "type": ["string", "null"] },
+    "recommended_format": { "type": ["string", "null"] },
+    "search_intent": { "type": ["string", "null"] },
+    "search_volume": { "type": ["number", "null"], "minimum": 0 },
+    "keyword_difficulty": { "type": ["number", "null"], "minimum": 0 },
+    "cpc": { "type": ["number", "null"], "minimum": 0 },
+    "competition": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "gsc_impressions": { "type": ["number", "null"], "minimum": 0 },
+    "growth_pct": { "type": ["number", "null"] },
+    "serp_weakness": { "$ref": "#/$defs/unitScore" },
+    "business_relevance": { "$ref": "#/$defs/unitScore" },
+    "distinctiveness": { "$ref": "#/$defs/unitScore" },
+    "first_party_evidence": { "$ref": "#/$defs/unitScore" },
+    "visual_potential": { "$ref": "#/$defs/unitScore" },
+    "social_potential": { "$ref": "#/$defs/unitScore" },
+    "conversion_proximity": { "$ref": "#/$defs/unitScore" },
+    "cannibalization_risk": { "$ref": "#/$defs/unitScore" },
+    "cluster_scalability": { "$ref": "#/$defs/unitScore" },
+    "competitor_weaknesses": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "required_sources": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "supporting_topics": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "novelty_reasons": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 3 }
+    },
+    "notes": { "type": ["string", "null"] },
+    "provenance": {
+      "oneOf": [
+        { "type": "object" },
+        { "type": "array", "items": { "type": "object" } },
+        { "type": "null" }
+      ]
+    }
+  },
+  "$defs": {
+    "unitScore": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "additionalProperties": true
+}

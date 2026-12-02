@@ -1,0 +1,128 @@
+{
+  "schema_version": "gsc-dashboard/v1",
+  "source": "manual_search_console_dashboard_capture",
+  "captured_at": "2026-08-09",
+  "property": "https://example.com/",
+  "data_updated": {
+    "page_indexing": "2026-08-09",
+    "core_web_vitals": "2026-08-08",
+    "https": "2026-08-08",
+    "enhancements": "2026-08-08"
+  },
+  "page_indexing": {
+    "primary_sitemap": {
+      "url": "https://example.com/sitemap.xml",
+      "discovered": 100,
+      "indexed": 90,
+      "not_indexed": 10,
+      "reason_counts": {
+        "Crawled - currently not indexed": 10
+      },
+      "excluded_url_types": {
+        "commercial_comparison": 1,
+        "article": 6,
+        "tag_archive": 3
+      },
+      "priority_urls": [
+        "https://example.com/compare/example",
+        "https://example.com/blog/guides/example"
+      ],
+      "persistent_exclusions": [
+        {
+          "url": "https://example.com/blog/guides/example",
+          "reason": "Crawled - currently not indexed",
+          "observed_since_at_least": "2026-01-01"
+        }
+      ],
+      "archive_title_conflicts": [
+        {
+          "title_scope": "section indexes",
+          "urls": [
+            "https://example.com/blog/guides",
+            "https://example.com/blog/news"
+          ]
+        }
+      ],
+      "updated_at": "2026-08-09"
+    },
+    "all_known": {
+      "indexed": 95,
+      "not_indexed": 150,
+      "reason_counts": {
+        "Not found (404)": 100,
+        "Excluded by noindex": 30,
+        "Redirect error": 5,
+        "Page with redirect": 2,
+        "Crawled - currently not indexed": 13
+      },
+      "updated_at": "2026-08-09"
+    }
+  },
+  "core_web_vitals": {
+    "mobile": {
+      "good": 50,
+      "needs_improvement": 0,
+      "poor": 0,
+      "updated_at": "2026-08-08"
+    },
+    "desktop": {
+      "good": 50,
+      "needs_improvement": 0,
+      "poor": 0,
+      "updated_at": "2026-08-08"
+    }
+  },
+  "https": {
+    "https": 50,
+    "non_https": 0,
+    "updated_at": "2026-08-08"
+  },
+  "enhancements": {
+    "breadcrumbs": {
+      "valid": 30,
+      "invalid": 0,
+      "updated_at": "2026-08-08"
+    }
+  },
+  "manual_actions": {
+    "status": "none",
+    "checked_at": "2026-08-09"
+  },
+  "security_issues": {
+    "status": "none",
+    "checked_at": "2026-08-09"
+  },
+  "merchant_listings": {
+    "status": "not_relevant_or_no_visibility"
+  },
+  "redirect_errors": {
+    "dashboard_count": 5,
+    "updated_at": "2026-08-09",
+    "example_urls": []
+  },
+  "performance": {
+    "start_date": "2026-07-01",
+    "end_date": "2026-07-31",
+    "clicks": 1000,
+    "impressions": 100000,
+    "ctr": "1%",
+    "position": 8.0
+  },
+  "low_ctr_opportunities": {
+    "start_date": "2026-07-01",
+    "end_date": "2026-07-31",
+    "queries": [
+      {
+        "query": "example query",
+        "page": "https://example.com/blog/example",
+        "clicks": 10,
+        "impressions": 10000,
+        "ctr_percent": 0.1,
+        "position": 7.0
+      }
+    ]
+  },
+  "notes": [
+    "Use all-known page-indexing totals as context only; do not compare them directly to sitemap URL Inspection."
+  ]
+}

@@ -45,6 +45,42 @@ actual user request. Source-code paths in those references resolve beneath
 are customer workspace paths. Use declared specialist agents when available;
 otherwise perform the relevant review directly without claiming delegation.
 
+## Site analysis and content audits
+
+Use the adjacent portable skills for site-wide work. Their input and output roots
+are the customer's workspace; execute their helpers by installed path.
+
+- [SEO graph](../seo-graph/SKILL.md): internal-link/topical/entity graphs,
+  canonical ownership, cannibalization diagnostics and metadata what-if simulation,
+  interactive HTML rendering, authority/consensus and passage retrieval audits.
+  Supply workspace `seo-graph.json` for content globs, URL mapping and domain.
+- [GSC health](../gsc-health/SKILL.md): resumable sitemap URL Inspection,
+  redirect audits, query cannibalization, decay, HTTPS/rich results and CWV samples.
+- [Conversion-aware CTR](../conversion-aware-ctr/SKILL.md): combine GSC search
+  exposure with GA4 engagement and optional owner-configured conversion events.
+- [Novel topic discovery](../novel-topic-discovery/SKILL.md): deduplicate supplied
+  evidence and compare candidate topics with published/queued/used inventory.
+
+For local keyword coverage, run
+`python3 <skill>/scripts/compare_keyword_targets.py --files ARTICLE --keywords "TARGET" --json`.
+For additional style and answerability checks, run
+`python3 <skill>/scripts/audit_content.py ARTICLE --keyword "TARGET" --output REPORT.json`.
+The latter reuses `content_humanizer_audit.py` and `passage_readiness.py`; it does
+not determine authorship or emulate search engines. Both accept supplied inputs
+without credentials. For local GSC export triage, run
+`python3 <skill>/scripts/score_seo_opportunities.py EXPORT.json --brand-term "BRAND"`.
+The export contains `current_rows` and optional `previous_rows`, each with query,
+page, clicks, impressions and position. Brand and topical terms come from the owner.
+
+Reusable modules include the extended Google Search Console client,
+`seo_opportunities.py`, `content_humanizer_audit.py`, `passage_readiness.py` and the
+existing `content_length_comparator.py`. `dataforseo_audit.py` is an additive
+budget-aware client for new workflows; legacy `dataforseo.py` remains compatible.
+Inspect readiness and obtain approval of the scope and allowance before any
+charged calls. Missing credentials or optional packages block the requested mode;
+never translate missing data into a successful empty analysis. Keep observations,
+heuristics and unknown evidence distinct. No score proves ranking or citation lift.
+
 ## Run actual local analysis
 
 For supplied text, run
