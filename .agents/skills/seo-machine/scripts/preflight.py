@@ -11,6 +11,9 @@ import sys
 def readiness():
     packages = {}
     for module, distribution in {
+        "networkx": "networkx", "pandas": "pandas", "spacy": "spacy",
+        "sentence_transformers": "sentence-transformers", "pyvis": "pyvis",
+        "bs4": "beautifulsoup4", "yaml": "PyYAML",
         "textstat": "textstat", "numpy": "numpy", "sklearn": "scikit-learn",
         "requests": "requests", "dotenv": "python-dotenv",
         "google.analytics.data_v1beta": "google-analytics-data",
