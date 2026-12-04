@@ -1,0 +1,17 @@
+{
+  "name": "etolith-seomachine",
+  "owner": {
+    "name": "Etolith",
+    "url": "https://github.com/Etolith"
+  },
+  "metadata": {
+    "description": "Portable SEO and marketing Agent Skills maintained by Etolith."
+  },
+  "plugins": [
+    {
+      "name": "seomachine",
+      "source": "./",
+      "description": "Portable SEO content workflows, SEO graph/cannibalization analysis, GSC health, conversion-aware CTR, novel topic discovery, and 26 companion marketing/CRO skills."
+    }
+  ]
+}

@@ -1,19 +1,15 @@
 # SEO Machine workspace
 
-This fork adapts TheCraigHewitt/seomachine for Codex and portable Agent Skills.
-The main workflow is `.agents/skills/seo-machine/SKILL.md`; the adjacent folders
-contain the existing marketing skills. Read the relevant skill and references.
+Portable Agent Skills for SEO content engineering, site-wide graph/cannibalization analysis, Google Search Console health, conversion-aware CTR, and marketing workflows. Compatible with Antigravity, Codex, Claude Code, Cursor, OpenCode, and any host supporting `.agents/skills/*/SKILL.md`.
 
-Run Python helpers by their skill-directory path, with the user's workspace as
-the working directory. Customer context and generated files belong to that
-workspace, never inside the installed skill. Do not fill brand templates with
-invented customer facts. Ask for missing facts or use explicitly saved context.
+The main workflow is `.agents/skills/seo-machine/SKILL.md`. Site-analysis skills (`seo-graph`, `gsc-health`, `conversion-aware-ctr`, `novel-topic-discovery`) and companion marketing skills live alongside it under `.agents/skills/`.
 
-Inspect readiness before provider-dependent work. Missing credentials or packages
-are setup blockers, not empty analytics results. Use approved connected tools
-when available; a downloaded skill grants no account access. Confirm the scope
-and allowance before charged provider calls. External publishing requires the
-owner's approval of the destination and content.
+## Working rules
 
-Heuristic content scores do not establish ranking, citation visibility or lift.
-Run `python3 -m unittest discover -s tests` after changing Python behavior.
+- Run Python helpers by their installed skill-directory path, with the user's project workspace as the working directory.
+- Keep customer context (`context/`, `drafts/`, `research/`, `output/`, `.env`, `credentials/`) inside the project workspace, never inside an installed skill bundle.
+- Never fill brand templates with invented customer facts. Ask for missing facts or read explicitly provided context.
+- Inspect readiness (`preflight.py`) before provider-dependent work. Missing credentials or packages are setup blockers, not zero-value analytics results.
+- Use host-managed connectors or MCP servers when available. Confirm scope and spend limits before charged DataForSEO calls. External publishing requires explicit owner approval.
+- Heuristic content scores do not establish ranking, citation visibility, or traffic lift.
+- Run the unit test suites (`python3 -m unittest discover -s tests`) after changing Python behavior.

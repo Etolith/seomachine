@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
     env_file:
-      - .agents/skills/seo-machine/data_sources/config/.env
+      - .env
     volumes:
       - ./context:/app/context
       - ./drafts:/app/drafts

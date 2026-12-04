@@ -63,6 +63,9 @@ published/*
 rewrites/*
 !rewrites/.gitkeep
 
+output/*
+!output/.gitkeep
+
 # Don't ignore context files - these should be committed after customization
 # !context/
 

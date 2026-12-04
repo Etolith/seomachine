@@ -1,76 +1,120 @@
-# SEO Machine for Codex and portable skill hosts
+# SEO Machine
 
-A portable adaptation of [TheCraigHewitt/SEOMachine](https://github.com/TheCraigHewitt/seomachine), licensed under MIT. The original content workflows and analysis modules are retained. Claude-specific discovery and invocation have been replaced with standard skill directories and host-neutral instructions.
+Portable SEO content engineering, site-analysis, and marketing **Agent Skills** for **Antigravity, Codex, Claude Code, Cursor, OpenCode**, and any host compatible with the `.agents/skills/` standard.
 
-The main package is [`.agents/skills/seo-machine`](.agents/skills/seo-machine/SKILL.md). It includes workflow references, customer-context templates, Python modules and optional provider integrations. The other marketing skills remain individually selectable in `.agents/skills/`.
+Forked and modernized from [TheCraigHewitt/seomachine](https://github.com/TheCraigHewitt/seomachine) (MIT), replacing Claude-only slash commands with portable Agent Skills plus Python site-analysis modules for SEO graphs, cannibalization diagnostics, Search Console health, conversion-aware CTR, and novel topic discovery.
 
-## Use in Codex
+## Quick Install
 
-Clone this repository and open it in Codex. Select `seo-machine` or request the relevant content workflow. Codex discovers `.agents/skills/*/SKILL.md`. Other hosts can import the main directory as one pinned skill package; source paths and installed paths are different. Run Python with the customer's workspace as the working directory. Store customer files in `context/`, `drafts/`, `research/` and `output/`, outside the installed package.
+### Universal (Antigravity, Codex, Claude Code, Cursor, OpenCode, Windsurf)
 
-```sh
-python3 .agents/skills/seo-machine/scripts/preflight.py
-python3 .agents/skills/seo-machine/scripts/analyze_file.py article.md --keyword "content planning" --output output/report.json
+Install all skills or pick specific skills with the open `skills` CLI:
+
+```bash
+# Install the full suite
+npx skills add Etolith/seomachine
+
+# Or install only the core SEO skills
+npx skills add Etolith/seomachine --skill seo-machine --skill seo-graph --skill gsc-health --skill conversion-aware-ctr --skill novel-topic-discovery
 ```
 
-The local report uses the existing quality, intent and text-scrubbing modules. It makes no provider calls and refuses to overwrite a report. Scores are heuristics, not proof of ranking or citation improvement. Readability, clustering and live-provider workflows require the additional packages reported by preflight. Provider setup examples are under `.agents/skills/seo-machine/data_sources/config/`; never commit credentials. Host-managed connections are inspected through the host, independently of this environment check.
+### Antigravity (`agy`)
 
-## Site analysis capabilities
+Antigravity automatically discovers `.agents/skills/*/SKILL.md` and `AGENTS.md` when you open a cloned workspace, or install globally into `~/.gemini/skills/`:
 
-The portable site-analysis skills run from the customer's workspace using their
-installed script paths. Configure inputs and keep reports outside the skill bundle.
+```bash
+git clone https://github.com/Etolith/seomachine.git
+cp -R seomachine/.agents/skills/seo-machine ~/.gemini/skills/
+```
 
-| Capability | Skill or helper | Evidence and output |
+### Codex
+
+Codex automatically discovers `.agents/skills/*/SKILL.md` and `AGENTS.md` in any workspace, or install globally into `~/.codex/skills/`:
+
+```bash
+cp -R seomachine/.agents/skills/seo-machine ~/.codex/skills/
+```
+
+### Claude Code
+
+Install via `npx skills add Etolith/seomachine`, via the Claude Code plugin marketplace (`.claude-plugin/marketplace.json`), or directly into `~/.claude/skills/`:
+
+```bash
+# Option 1: Claude Code plugin marketplace
+/plugin marketplace add Etolith/seomachine
+/plugin install seomachine@etolith-seomachine
+
+# Option 2: Copy directly to personal Claude skills
+cp -R seomachine/.agents/skills/seo-machine ~/.claude/skills/
+```
+
+Opening a cloned copy directly in Claude Code also loads `CLAUDE.md` (which delegates to `AGENTS.md` and `.agents/skills/`).
+
+### Cursor / OpenCode / Workspace Mode
+
+Clone the repo or copy `.agents/skills/` into your project's `.agents/skills/` folder. Both `AGENTS.md` and `.agents/skills/*/SKILL.md` are discovered automatically.
+
+---
+
+## Included Skills
+
+### Core SEO & Site Analysis (5 skills with Python CLIs)
+
+| Skill | Purpose | Key Outputs |
 | --- | --- | --- |
-| Cannibalization and SEO graph | [seo-graph](.agents/skills/seo-graph/SKILL.md) | Internal links, topical/entity coverage, PageRank, canonical conflicts, overlap diagnostics and metadata simulations; CSV/GEXF/HTML reports |
-| Authority and passage retrieval | [seo-graph](.agents/skills/seo-graph/SKILL.md) | Separate authority, relevance, consensus and distinctiveness scores; lexical/semantic passage diagnostics and evidence replay |
-| Search Console health | [gsc-health](.agents/skills/gsc-health/SKILL.md) | Resumable sitemap URL Inspection, redirects, cannibalization, decay, HTTPS, rich results and sampled CWV |
-| Conversion-aware CTR | [conversion-aware-ctr](.agents/skills/conversion-aware-ctr/SKILL.md) | GSC CTR joined to GA4 engagement and optional configured PostHog events |
-| Novel topic discovery | [novel-topic-discovery](.agents/skills/novel-topic-discovery/SKILL.md) | Deduplicated cross-source candidates checked against content/queue history, with novelty and evidence gates |
-| Keyword target comparison | `seo-machine/scripts/compare_keyword_targets.py` | Supplied target phrases across title, description, headings, opening and body |
-| Content audits | `seo-machine/scripts/audit_content.py` | Style and passage-readiness heuristics from supplied Markdown/MDX |
-| GSC opportunity scoring | `seo-machine/scripts/score_seo_opportunities.py` | Local scoring of exported query/page rows, with owner-supplied brand/topical terms |
+| [`seo-machine`](.agents/skills/seo-machine/SKILL.md) | Research, draft, review, rewrite, and audit long-form SEO articles using supplied brand context | Local quality/intent/humanizer/passage audits (`analyze_file.py`, `audit_content.py`, `compare_keyword_targets.py`, `score_seo_opportunities.py`) |
+| [`seo-graph`](.agents/skills/seo-graph/SKILL.md) | Internal-link, topical, and entity graph modeling, PageRank, canonical conflicts, cannibalization diagnostics, metadata what-if simulation, and passage retrieval | CSV, GEXF, and interactive HTML reports |
+| [`gsc-health`](.agents/skills/gsc-health/SKILL.md) | Resumable Google Search Console URL Inspection, redirect audits, query cannibalization, decay, HTTPS/rich results, and sampled CWV | Structured health & decay reports |
+| [`conversion-aware-ctr`](.agents/skills/conversion-aware-ctr/SKILL.md) | Join GSC search exposure with GA4 engagement and optional configured PostHog conversion events | CTR and conversion opportunity triage |
+| [`novel-topic-discovery`](.agents/skills/novel-topic-discovery/SKILL.md) | Deduplicate cross-source topic candidates against published and queued inventory with novelty and evidence gates | Deduplicated candidate queue |
 
-For example, after selecting a Python environment with the relevant requirements:
+### Companion Marketing & CRO Skills (26 skills)
 
-```sh
-# Run from your content workspace; <skills> is the installed .agents/skills path.
+All individually selectable under `.agents/skills/`:
+
+- **Strategy & SEO:** `content-strategy`, `programmatic-seo`, `seo-audit`, `schema-markup`, `competitor-alternatives`, `product-marketing-context`, `launch-strategy`, `pricing-strategy`, `free-tool-strategy`, `growth-lead`, `marketing-ideas`, `marketing-psychology`
+- **Copy & Channels:** `copywriting`, `copy-editing`, `email-sequence`, `paid-ads`, `social-content`, `referral-program`
+- **Conversion & Measurement:** `page-cro`, `signup-flow-cro`, `onboarding-cro`, `form-cro`, `popup-cro`, `paywall-upgrade-cro`, `ab-test-setup`, `analytics-tracking`
+
+---
+
+## Local CLI Usage
+
+Run commands from your project workspace (never store customer files inside an installed skill bundle). `<skills>` below refers to your installed `.agents/skills` directory:
+
+```bash
+# 1. Inspect local Python, packages, workspace context, and configured providers
+python3 <skills>/seo-machine/scripts/preflight.py
+
+# 2. Local article analysis (zero network calls, refuses to overwrite existing reports)
+python3 <skills>/seo-machine/scripts/analyze_file.py article.md --keyword "content planning" --output output/report.json
+python3 <skills>/seo-machine/scripts/audit_content.py article.md --keyword "content planning" --output output/audit.json
+python3 <skills>/seo-machine/scripts/compare_keyword_targets.py --files article.md --keywords "content planning" --json
+
+# 3. Site-wide SEO graph and cannibalization diagnostics
 python3 <skills>/seo-graph/scripts/build_seo_graph.py --config seo-graph.json
 python3 <skills>/seo-graph/scripts/analyze_seo_graph.py --diagnose-cannibalization
+
+# 4. Provider-backed diagnostics (requires your own GSC / GA4 credentials in .env)
 python3 <skills>/gsc-health/scripts/run_full_health.py --max-urls 25 --skip-cwv
 python3 <skills>/conversion-aware-ctr/scripts/run_ctr_analysis.py --days 28
 python3 <skills>/novel-topic-discovery/scripts/run_novel_topic_discovery.py --source search-demand=research/candidates.json
-python3 <skills>/seo-machine/scripts/compare_keyword_targets.py --files article.md --keywords "inventory planning" --json
-python3 <skills>/seo-machine/scripts/audit_content.py article.md --keyword "inventory planning" --output output/audit.json
-python3 <skills>/seo-machine/scripts/score_seo_opportunities.py research/gsc-query-pages.json --brand-term "Your Brand"
 ```
 
-Graph routes, content globs and optional context paths are configured in workspace
-`seo-graph.json`; see [the synthetic example](.agents/skills/seo-graph/references/config.example.json).
-No customer domains, topic lists or event names are supplied. Graph models and
-optional packages must be installed before their modes can run. Explicit
-`SEO_GRAPH_SEMANTIC_MODE=lexical` selects a deterministic lexical diagnostic with
-no NER; reports label this mode. GSC/GA4 require the owner's actual property and
-credentials. Missing setup blocks provider work. Optional unavailable evidence is
-reported as unavailable, never as observed zero.
+See [`.agents/skills/seo-graph/references/config.example.json`](.agents/skills/seo-graph/references/config.example.json) for graph configuration and [`data-sources-setup.md`](data-sources-setup.md) for optional GA4, GSC, DataForSEO, and WordPress setup.
 
-Local graph analysis, scoring, simulations and supplied-content audits make no
-provider calls by default. The separate budget-aware DataForSEO client
-`dataforseo_audit.py` supports bounded collection without changing the existing
-client interface. Paid runs require reviewed scope, dated pricing, a positive
-allowance, explicit enablement and the owner's credentials. A skill grants no
-account access. None of the scores establishes ranking, citation visibility,
-AI authorship or causal lift. External publication requires owner approval.
+## Workspace Layout & Guardrails
 
-## Customer context and memory
+- **Keep brand context in your workspace:** Store `context/`, `drafts/`, `research/`, `output/`, `.env`, and `credentials/` in your project workspace, outside the installed skill directory. Templates live in `.agents/skills/seo-machine/references/context-templates/` (with a reference example under [`examples/castos/`](examples/castos/)).
+- **Local-first by default:** Local audits, graph analysis, scoring, and simulations make zero provider calls.
+- **Budget-controlled paid APIs:** `dataforseo_audit.py` enforces explicit scope, allowance, and confirmation before charged calls. Missing credentials or optional packages are reported as unavailable, never as observed zero.
+- **No ranking guarantees:** Local quality, passage, and graph scores are editorial heuristics, not proof of Google rankings, AI citations, or traffic lift.
 
-Supply your own brand voice, audience, product claims and target terms. Templates contain no customer facts. On hosts with durable memory, explicitly ask to remember a lasting preference and review the exact statement and scope. The skill requires a real save receipt before claiming persistence. A request for one draft does not change future preferences. Account permissions, approvals and memory storage belong to the host.
+## Verification
 
-Original workflows are references under `.agents/skills/seo-machine/references/commands/`; slash-command names describe procedures rather than installed executable commands. Specialist procedures are under `references/agents/`. Tool availability is determined by the host. Publication requires an authorized destination and explicit approval.
+Core supplied-text analysis requires only Python 3.11+. Install optional provider/NLP requirements from `.agents/skills/seo-machine/data_sources/requirements.txt` (or use the included `Dockerfile`) before running dependency-backed suites:
 
-## Verify
-
-```sh
+```bash
 python3 -m unittest discover -s tests
 SEO_GRAPH_SEMANTIC_MODE=lexical python3 -m unittest discover -s .agents/skills/seo-graph/tests
 python3 -m unittest discover -s .agents/skills/gsc-health/tests
@@ -78,8 +122,6 @@ python3 -m unittest discover -s .agents/skills/conversion-aware-ctr/tests
 python3 -m unittest discover -s .agents/skills/novel-topic-discovery/tests
 ```
 
-Use an environment with `requests` for the core compatibility tests and install
-each skill's `requirements.txt` before its dependency-backed tests. The graph CLI
-regression tests use real libraries, explicit lexical mode and block network calls.
+## License & Attribution
 
-The optional Docker image installs the original provider requirements; the core supplied-text analysis needs only Python 3.11+. Provider-backed workflows require your own account configuration and may incur charges.
+MIT License. Adapted from [TheCraigHewitt/seomachine](https://github.com/TheCraigHewitt/seomachine).

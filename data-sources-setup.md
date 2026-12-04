@@ -281,43 +281,26 @@ See `wordpress/README.md` for more details.
 
 ## Testing Your Integrations
 
-After setting up your data sources, test them to ensure they're working correctly.
+After setting up your data sources, run the local preflight check from your workspace root to confirm Python, optional packages, and configured environment variables (without disclosing secrets or making billable calls):
 
-### Test GA4 Integration
-
-Run the GA4 agent to fetch traffic data:
 ```bash
-npm run agent:ga4-traffic-data
+python3 .agents/skills/seo-machine/scripts/preflight.py
 ```
 
-Expected output:
-- List of top-performing pages with pageviews
-- Traffic metrics for recent time periods
-- No authentication errors
+### Verify Live Provider Access
 
-### Test Google Search Console Integration
-
-Run the GSC agent to fetch search data:
-```bash
-npm run agent:gsc-search-data
-```
-
-Expected output:
-- List of top search queries
-- Click and impression data
-- Average position metrics
-
-### Test DataForSEO Integration
-
-Run the keyword research agent:
-```bash
-npm run agent:keyword-research "your target keyword"
-```
-
-Expected output:
-- Keyword suggestions related to your query
-- Search volume data
-- Keyword difficulty scores
+- **GSC health (read-only sample):**
+  ```bash
+  python3 .agents/skills/gsc-health/scripts/run_full_health.py --max-urls 10 --skip-cwv
+  ```
+- **Conversion-aware CTR (GSC + GA4):**
+  ```bash
+  python3 .agents/skills/conversion-aware-ctr/scripts/run_ctr_analysis.py --days 28
+  ```
+- **Local content audit (no provider credentials required):**
+  ```bash
+  python3 .agents/skills/seo-machine/scripts/analyze_file.py article.md --keyword "your keyword" --output output/report.json
+  ```
 
 ---
 
