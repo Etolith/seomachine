@@ -217,7 +217,7 @@ def build_rich_result_sections(gsc: Any, records: list[dict[str, Any]], days: in
 
 
 def run_local_cwv(root: Path, urls: list[str], report_path: Path) -> dict[str, Any]:
-    configured = os.getenv("GSC_LOCAL_CWV_SCRIPT")
+    configured = os.getenv("GSC_LOCAL_CWV_SCRIPT") or str(Path(__file__).resolve().parents[2] / "cwv-local/scripts/run_cwv_local.py")
     if not configured or not Path(configured).is_file():
         return {"status": "unavailable", "reason": "Configure GSC_LOCAL_CWV_SCRIPT for an optional local CWV runner", "results": []}
     script = Path(configured).resolve()

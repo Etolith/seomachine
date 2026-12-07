@@ -105,3 +105,18 @@ these measurements alone proves causation or a ranking improvement.
 Draft outputs before any external write. Inspect the exact content, destination,
 current authorization and provider cost before requesting the host's approval.
 An uncertain publishing result requires inspecting the destination before retry.
+
+## Sources, connected providers and growth helpers
+
+Read [sourcing and GEO](references/sourcing-and-geo.md) for factual verification,
+primary-source citations, private citation logs and meaningful freshness dates.
+Use [connected data](references/connected-data.md) for host-managed tools or an
+optional installed `treg` CLI. Direct credential support is preserved.
+
+Additional portable workflows: [local CWV](../cwv-local/SKILL.md),
+[Reddit drafts](../reddit-monitor-drafts/SKILL.md),
+[roundup outreach](../roundup-outreach/SKILL.md),
+[directory submissions](../directory-submission-playwright/SKILL.md), and
+[Nano Banana blog](../nano-banana-blog-image/SKILL.md),
+[infographic](../nano-banana-infographic-image/SKILL.md) and
+[OG images](../nano-banana-og-image/SKILL.md). External writes require owner approval.

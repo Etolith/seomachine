@@ -63,10 +63,31 @@ Clone the repo or copy `.agents/skills/` into your project's `.agents/skills/` f
 | Skill | Purpose | Key Outputs |
 | --- | --- | --- |
 | [`seo-machine`](.agents/skills/seo-machine/SKILL.md) | Research, draft, review, rewrite, and audit long-form SEO articles using supplied brand context | Local quality/intent/humanizer/passage audits (`analyze_file.py`, `audit_content.py`, `compare_keyword_targets.py`, `score_seo_opportunities.py`) |
-| [`seo-graph`](.agents/skills/seo-graph/SKILL.md) | Internal-link, topical, and entity graph modeling, PageRank, canonical conflicts, cannibalization diagnostics, metadata what-if simulation, and passage retrieval | CSV, GEXF, and interactive HTML reports |
+| [`seo-graph`](.agents/skills/seo-graph/SKILL.md) | Internal-link, topical, and entity graph modeling, PageRank, canonical conflicts, cannibalization diagnostics, metadata what-if simulation, and passage retrieval | CSV, GEXF, interactive HTML and money-page internal-link audits |
 | [`gsc-health`](.agents/skills/gsc-health/SKILL.md) | Resumable Google Search Console URL Inspection, redirect audits, query cannibalization, decay, HTTPS/rich results, and sampled CWV | Structured health & decay reports |
 | [`conversion-aware-ctr`](.agents/skills/conversion-aware-ctr/SKILL.md) | Join GSC search exposure with GA4 engagement and optional configured PostHog conversion events | CTR and conversion opportunity triage |
 | [`novel-topic-discovery`](.agents/skills/novel-topic-discovery/SKILL.md) | Deduplicate cross-source topic candidates against published and queued inventory with novelty and evidence gates | Deduplicated candidate queue |
+
+### Content Assets & Growth Operations (7 skills)
+
+| Skill | Purpose |
+| --- | --- |
+| [`nano-banana-blog-image`](.agents/skills/nano-banana-blog-image/SKILL.md) | Editorial blog covers, prompt previews, optional teaching assets and logo overlays |
+| [`nano-banana-infographic-image`](.agents/skills/nano-banana-infographic-image/SKILL.md) | Infographics and optional teaching cards with configurable structure, aspect and size |
+| [`nano-banana-og-image`](.agents/skills/nano-banana-og-image/SKILL.md) | OG imagery and explicit workspace TSV batch manifests |
+| [`cwv-local`](.agents/skills/cwv-local/SKILL.md) | Local Lighthouse/Chrome lab diagnostics for supplied URLs, with unavailable INP reported explicitly |
+| [`reddit-monitor-drafts`](.agents/skills/reddit-monitor-drafts/SKILL.md) | Community discovery, bounded monitoring, rule/account preflight and local reply drafts |
+| [`roundup-outreach`](.agents/skills/roundup-outreach/SKILL.md) | Roundup research, budgeted backlink inventories, verified unlinked mentions and outreach drafts |
+| [`directory-submission-playwright`](.agents/skills/directory-submission-playwright/SKILL.md) | Local listing validation and duplicate checks, then owner-approved browser submissions with receipts |
+
+Image scripts read workspace `context/style-guide.md` (or `--style-guide`), use
+neutral editorial defaults, and write to `output/images/` (or `--output` /
+`SEO_IMAGE_OUTPUT_DIR`). Preview with `--dry-run`; fal generation needs `FAL_API_KEY`,
+`curl`, `jq` and optional ImageMagick. No branding, logos, languages or routes are
+assumed. Outreach helpers need the adjacent `seo-machine` skill plus `requests`
+and `python-dotenv`. Local CWV needs Node/npx, Lighthouse and Chrome. Directory
+browser actions use the host's supported Playwright/browser tooling. Posting,
+sending outreach and directory submission require explicit owner approval.
 
 ### Companion Marketing & CRO Skills (26 skills)
 
@@ -101,7 +122,34 @@ python3 <skills>/conversion-aware-ctr/scripts/run_ctr_analysis.py --days 28
 python3 <skills>/novel-topic-discovery/scripts/run_novel_topic_discovery.py --source search-demand=research/candidates.json
 ```
 
+The graph also supports a local **money-keyword / conversion-page link audit**:
+
+```bash
+python3 <skills>/seo-graph/scripts/audit_conversion_links.py \
+  --graph research/seo-graph-DATE.json --gsc-pages research/gsc-pages.json \
+  --target /pricing --target /tools/planner --min-impressions 100 --max-inbound 2 \
+  --output research/conversion-links.json
+```
+
+This flags conversion pages with zero/few contextual links from high-impression
+informational posts. Counts describe the supplied graph and GSC window; they do
+not establish lost conversions or ranking lift.
+
 See [`.agents/skills/seo-graph/references/config.example.json`](.agents/skills/seo-graph/references/config.example.json) for graph configuration and [`data-sources-setup.md`](data-sources-setup.md) for optional GA4, GSC, DataForSEO, and WordPress setup.
+
+## Sources & Optional Connected Providers
+
+The [sourcing/GEO guide](.agents/skills/seo-machine/references/sourcing-and-geo.md)
+requires primary-source verification, meaningful dates for volatile facts and a
+private citation log, without fabricated inline access dates or article-process
+boilerplate. Research, write, rewrite, optimize and review workflows share it.
+
+Use [host connectors or an installed `treg` CLI](.agents/skills/seo-machine/references/connected-data.md)
+for connected `google-search-console`, `dataforseo.google.domain.ranked_keywords`
+and `dataforseo.google.keywords.ideas` queries when available. Normalize exports
+for local analysis. This optional path avoids raw local provider keys; direct
+GSC/GA4 credentials and DataForSEO API keys remain supported. Charged calls always
+need an approved bounded scope and spend allowance.
 
 ## Workspace Layout & Guardrails
 
@@ -112,15 +160,20 @@ See [`.agents/skills/seo-graph/references/config.example.json`](.agents/skills/s
 
 ## Verification
 
-Core supplied-text analysis requires only Python 3.11+. Install optional provider/NLP requirements from `.agents/skills/seo-machine/data_sources/requirements.txt` (or use the included `Dockerfile`) before running dependency-backed suites:
+Core supplied-text analysis requires only Python 3.11+. The complete test suite
+uses `pytest` and the optional provider/graph packages; install `requirements-test.txt`
+in a virtual environment. Tests use lexical semantics to avoid model downloads. Install optional provider/NLP requirements from `.agents/skills/seo-machine/data_sources/requirements.txt` (or use the included `Dockerfile`) before running dependency-backed suites:
 
 ```bash
+SEO_GRAPH_SEMANTIC_MODE=lexical python3 -m pytest
 python3 -m unittest discover -s tests
 SEO_GRAPH_SEMANTIC_MODE=lexical python3 -m unittest discover -s .agents/skills/seo-graph/tests
 python3 -m unittest discover -s .agents/skills/gsc-health/tests
 python3 -m unittest discover -s .agents/skills/conversion-aware-ctr/tests
 python3 -m unittest discover -s .agents/skills/novel-topic-discovery/tests
 ```
+
+For the file-level comparison and port decisions, see [the generic sync audit](docs/generic-skill-sync-audit.md).
 
 ## License & Attribution
 

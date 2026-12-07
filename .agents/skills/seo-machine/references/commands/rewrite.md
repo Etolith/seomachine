@@ -1,5 +1,12 @@
 # Rewrite Command
 
+
+Read [sourcing and GEO review](../sourcing-and-geo.md) for primary-source citations,
+claim-level freshness dates, citation logs and the limits of local answerability
+scores. Use [connected data](../connected-data.md) when working through host
+connectors or an optional installed `treg` CLI. Workspace context and supplied
+facts govern product claims, language and audience.
+
 Use this command to update and improve existing blog posts based on analysis findings.
 
 ## Usage
@@ -91,7 +98,7 @@ Follow same structure as `/write` command:
 ### SEO Enhancement
 
 #### Keyword Optimization
-- **Primary Keyword**: Ensure 1-2% density throughout
+- **Primary Keyword**: Use natural query coverage without a density quota
 - **Keyword Placement**: Add to H2s if missing
 - **Semantic Variations**: Use related keywords naturally
 - **First 100 Words**: Confirm primary keyword appears early

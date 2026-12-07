@@ -1,0 +1,10 @@
+{
+  "directory_url": "https://directory.example/submit",
+  "product_url": "https://example.com",
+  "fields": {
+    "name": "Example Product",
+    "category": "Owner-supplied category",
+    "short_description": "Replace with an accurate owner-approved description."
+  },
+  "assets": []
+}

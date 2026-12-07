@@ -1,5 +1,12 @@
 # Analyze Existing Command
 
+
+Read [sourcing and GEO review](../sourcing-and-geo.md) for primary-source citations,
+claim-level freshness dates, citation logs and the limits of local answerability
+scores. Use [connected data](../connected-data.md) when working through host
+connectors or an optional installed `treg` CLI. Workspace context and supplied
+facts govern product claims, language and audience.
+
 Use this command to review and analyze existing your company blog posts for SEO opportunities, content gaps, and improvement areas.
 
 ## Usage

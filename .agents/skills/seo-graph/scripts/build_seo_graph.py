@@ -53,6 +53,7 @@ from nlp_semantics import SemanticScorer, get_spacy_nlp
 
 # Content groups and public URL mapping belong to the customer workspace.
 SITE_DOMAIN = ""
+KNOWN_ROUTES: set[str] = set()
 CONFIG_ROOT = None
 CONTENT_GROUPS = []
 TARGET_KEYWORDS_PATH = "context/target-keywords.md"
@@ -62,7 +63,7 @@ TOPICS_USED_PATH = "topics/used.md"
 
 
 def configure_workspace(root: Path, config_path: Path | None = None) -> None:
-    global SITE_DOMAIN, CONFIG_ROOT, CONTENT_GROUPS, ENTITY_REGISTRY_PATH
+    global SITE_DOMAIN, KNOWN_ROUTES, CONFIG_ROOT, CONTENT_GROUPS, ENTITY_REGISTRY_PATH
     global TARGET_KEYWORDS_PATH, INTERNAL_LINKS_MAP_PATH, TOPICS_QUEUE_PATH, TOPICS_USED_PATH
     root = root.resolve()
     path = config_path or root / "seo-graph.json"
@@ -72,6 +73,10 @@ def configure_workspace(root: Path, config_path: Path | None = None) -> None:
         raise FileNotFoundError(f"Missing graph configuration: {path}")
     config = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     SITE_DOMAIN = urlparse("https://" + str(config.get("site_domain", "")).removeprefix("https://").removeprefix("http://")).hostname or ""
+    routes = config.get("known_routes", [])
+    if not isinstance(routes, list) or any(not isinstance(value, str) or not value.startswith("/") or value.startswith("//") for value in routes):
+        raise ValueError("known_routes must contain site-relative URL paths")
+    KNOWN_ROUTES = {value.rstrip("/") or "/" for value in routes}
     CONTENT_GROUPS = config.get("content", [
         {"glob": "content/**/*.md*", "page_type": "blog", "strip_prefix": "content", "url_prefix": "/"},
     ])
@@ -1571,7 +1576,7 @@ def write_graph_outputs(
     def owner_exists(owner: str) -> bool:
         if not owner:
             return False
-        if owner in known_urls:
+        if owner in known_urls or (owner.rstrip("/") or "/") in KNOWN_ROUTES:
             return True
         return False
     quality_rows: list[dict[str, Any]] = []

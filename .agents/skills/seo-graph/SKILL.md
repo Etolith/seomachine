@@ -87,3 +87,21 @@ emulate Google Search or establish ranking, citation visibility or lift.
 ```sh
 python3 -m unittest discover -s <skill>/tests
 ```
+
+## Money-page / conversion-page link audit
+
+Run `scripts/audit_conversion_links.py --graph research/seo-graph-DATE.json
+--gsc-pages research/gsc-pages.json --target /pricing --target /tools/planner
+--min-impressions 100 --max-inbound 2 --output research/conversion-links.json`.
+The graph is the builder's JSON artifact. Supply normalized GSC page rows
+or page-dimension API `keys` rows, one aggregate per page and measurement window;
+CSV `page,impressions` also works. The local helper counts distinct contextual
+inbound pages, flags zero/few high-impression blog referrers and proposes missing
+links for topical review. It reports absent graph targets and empty exports
+explicitly. It excludes navigation or routes outside the graph and cannot establish
+ranking or conversion lift. Choose target paths from actual business context.
+
+Use optional `known_routes` in `seo-graph.json` for owner-confirmed canonical
+entity routes outside the Markdown inventory (for example app pages). This avoids
+framework-specific route paths. It confirms configured route existence only;
+those pages still need inclusion in the graph to count their contextual links.
