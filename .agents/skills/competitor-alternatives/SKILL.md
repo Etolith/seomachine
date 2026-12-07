@@ -39,11 +39,13 @@ Before creating competitor pages, understand:
 
 ## Core Principles
 
-### 1. Honesty Builds Trust
+### 1. Honesty Builds Trust (Without Defensive Hedging)
 - Acknowledge competitor strengths
 - Be accurate about your limitations
 - Don't misrepresent competitor features
 - Readers are comparing—they'll verify claims
+- Disclose affiliation once cleanly; never repeat courtroom disclaimers ("not an independent study", "we have not run a controlled experiment") or waste an FAQ on apologizing for publishing the page
+- State your real, verifiable differentiators directly and frame deliberate product choices positively rather than apologetically
 
 ### 2. Depth Over Surface
 - Go beyond feature checklists

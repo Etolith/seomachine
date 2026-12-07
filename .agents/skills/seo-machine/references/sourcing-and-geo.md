@@ -29,3 +29,25 @@ record observed crawl/source support, answer clarity, evidence and freshness, or
 unknown where live engine-specific evidence was not collected. Do not assign an
 engine-specific pass solely from a shared local heuristic. Review snippet and
 keyword placement naturally; avoid density quotas and forced repetition.
+
+## Confident, transparent editorial voice (anti-hedging)
+
+Write product comparisons, alternatives pages, and "best of" listicles with calm
+editorial confidence — not apologetic or courtroom boilerplate.
+
+- **Disclose affiliation once, cleanly.** A single transparent note (e.g.
+  *"Full disclosure: this guide is published by [Brand]"*) is enough. Never
+  repeat defensive disclaimers throughout the body or waste an FAQ entry on
+  *"Is this an independent study? No."*
+- **State verifiable product strengths directly.** When your product has a real,
+  verifiable differentiator (architecture, feedback granularity, pricing/tier
+  clarity, or workflow fit), state it plainly rather than hedging it away with
+  phrases like *"not an independent experiment"*, *"we have not run a controlled
+  head-to-head study"*, or *"no app can guarantee..."*.
+- **Stay fair on tradeoffs without self-sabotage.** Acknowledge genuine
+  competitor strengths and honest limitations factually, and frame deliberate
+  product choices positively (for example, highlighting instant cross-device web
+  access instead of describing a web app only as *"missing a native download"*).
+- **Keep citations and dates crisp.** Put `"as of DATE"` next to volatile facts
+  like competitor pricing or tier limits, and keep verification logs out of the
+  reader-facing prose.
