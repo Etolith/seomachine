@@ -105,3 +105,24 @@ Use optional `known_routes` in `seo-graph.json` for owner-confirmed canonical
 entity routes outside the Markdown inventory (for example app pages). This avoids
 framework-specific route paths. It confirms configured route existence only;
 those pages still need inclusion in the graph to count their contextual links.
+
+## Dense-embedding overlap, H2 cannibalization & competitor whitespace audit
+
+For long-form libraries where 256-token local models truncate article bodies or where you want to compare your content against exported competitor keywords in the same embedding space, run:
+
+```sh
+python3 <skill>/scripts/run_embedding_cluster_audit.py \
+  --content-dir blog=content/blog \
+  --content-dir compare=content/compare \
+  --ignore-same-collection compare \
+  --competitor-keywords research/competitor-keywords.json \
+  --embed-provider auto \
+  --cache-dir .cache/seo-embeddings \
+  --output-json research/embedding-cluster-audit.json \
+  --output-md research/embedding-cluster-audit.md
+```
+
+- **Providers:** `auto` uses OpenAI `text-embedding-3-small` when `OPENAI_API_KEY` is present (8,192-token context, multilingual), or falls back to deterministic `hash` mode for offline tests; `sentence-transformers` is also supported locally. Zero third-party Python packages are required (NumPy accelerates matrix products when installed).
+- **Disk cache:** Vectors are cached by `(model, sha256(text))` under `--cache-dir` so repeated runs incur zero API cost.
+- **Outputs:** Article-level cannibalization pairs, cross-article H2 section overlap pairs, and competitor keyword clusters classified into `missing`, `adjacent`, and `covered` buckets ranked by `total_volume * max(avg_cpc, 0.5) / (avg_kd + 10)`.
+- Use `--ignore-same-collection <label>` to suppress expected template similarity among programmatic comparison pages while still comparing them against editorial posts and competitor clusters.
