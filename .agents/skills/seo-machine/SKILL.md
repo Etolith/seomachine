@@ -109,7 +109,9 @@ An uncertain publishing result requires inspecting the destination before retry.
 ## Sources, connected providers and growth helpers
 
 Read [sourcing and GEO](references/sourcing-and-geo.md) for factual verification,
-primary-source citations, private citation logs and meaningful freshness dates.
+primary-source citations, private citation logs, meaningful freshness dates,
+confident anti-hedging editorial voice, and banning internal/process copy from
+reader-facing pages.
 Use [connected data](references/connected-data.md) for host-managed tools or an
 optional installed `treg` CLI. Direct credential support is preserved.
 

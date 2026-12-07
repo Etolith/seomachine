@@ -51,3 +51,24 @@ editorial confidence — not apologetic or courtroom boilerplate.
 - **Keep citations and dates crisp.** Put `"as of DATE"` next to volatile facts
   like competitor pricing or tier limits, and keep verification logs out of the
   reader-facing prose.
+
+## No internal, meta-editorial, or process copy
+
+Reader-facing pages must read like helpful product journalism, never like an
+internal spec, content taxonomy, or QA audit log.
+
+- **Strip internal product and engineering jargon.** Never mention internal
+  rollout labels or architecture terms in public prose (for example: *flagship
+  track*, *private beta*, *route options*, *shipping notes*, *phase 1*, *slug*,
+  *pack*, *taxonomy*, or *funnel*). Translate them into what the reader actually
+  gets.
+- **Strip internal SEO/content-architecture talk.** Never explain your site
+  structure to the reader with phrases like *"this page gives you an execution
+  schedule"*, *"this is not the best page for you"*, *"use the solo hub"*,
+  *"decision-framework version"*, *"pillar page"*, or *"money page"*. Link
+  naturally to related guides by what they help the reader do.
+- **Strip editorial QA and audit-log phrasing.** Avoid *"official pages were
+  rechecked on DATE"*, *"public information checked DATE"*, *"this dated
+  snapshot"*, or meta-FAQs like *"How current are the prices in this
+  comparison?"*. State volatile facts cleanly with `"as of Month Year"` and keep
+  verification metadata in private notes or frontmatter.
