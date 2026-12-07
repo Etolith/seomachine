@@ -39,11 +39,14 @@ Before creating competitor pages, understand:
 
 ## Core Principles
 
-### 1. Honesty Builds Trust
+### 1. Honesty Builds Trust (Without Defensive Hedging)
 - Acknowledge competitor strengths
 - Be accurate about your limitations
 - Don't misrepresent competitor features
 - Readers are comparing—they'll verify claims
+- Disclose affiliation once cleanly; never repeat courtroom disclaimers ("not an independent study", "we have not run a controlled experiment") or waste an FAQ on apologizing for publishing the page
+- State your real, verifiable differentiators directly and frame deliberate product choices positively rather than apologetically
+- Never leak internal jargon, rollout labels, site-architecture meta-copy, or QA audit logs into reader-facing prose (avoid "flagship track", "private beta", "route options", "this page is not the best page for you", "public information checked DATE", or meta-FAQs about when prices were checked); write strictly in the buyer's language with crisp `"as of Month Year"` dates where needed
 
 ### 2. Depth Over Surface
 - Go beyond feature checklists

@@ -61,3 +61,7 @@ These reports do not prove ranking or traffic lift.
 ```sh
 python3 -m unittest discover -s <skill>/tests
 ```
+
+When installed alongside `cwv-local`, the full-health runner uses that sibling
+for optional lab diagnostics. `GSC_LOCAL_CWV_SCRIPT` overrides it. Missing tooling
+is unavailable evidence, never a successful CWV pass.

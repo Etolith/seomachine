@@ -10,7 +10,12 @@ This module ensures content appears naturally human-written.
 
 import re
 import unicodedata
-from typing import Dict, List, Tuple
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+MARKDOWN_SUFFIXES = {".md", ".mdx", ".markdown"}
+CODE_SUFFIXES = {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts"}
+FRONTMATTER_RE = re.compile(r"\A(---\n[\s\S]*?\n---\n?)")
 
 
 class ContentScrubber:
@@ -77,7 +82,7 @@ class ContentScrubber:
             'ai_phrases_replaced': 0,
         }
 
-    def scrub(self, content: str) -> Tuple[str, Dict]:
+    def scrub(self, content: str, mode: str = "markdown") -> Tuple[str, Dict]:
         """
         Scrub content of all AI watermarks and telltale signs.
 
@@ -95,20 +100,23 @@ class ContentScrubber:
             'ai_phrases_replaced': 0,
         }
 
-        # Step 1: Remove specific watermark characters
-        content = self._remove_watermark_chars(content)
-
-        # Step 2: Remove all Unicode format-control characters (Category Cf)
-        content = self._remove_format_control_chars(content)
-
-        # Step 3: Replace em-dashes with contextually appropriate punctuation
-        content = self._replace_emdashes(content)
-
-        # Step 4: Replace AI-telltale phrases
-        content = self._replace_ai_phrases(content)
-
-        # Step 5: Clean up any double spaces created by removals
-        content = self._clean_whitespace(content)
+        # Code is audited separately; prose transformations can alter executable strings.
+        if mode == "code":
+            return content, self.stats
+        frontmatter, body = self._split_markdown_frontmatter(content) if mode == "markdown" else ("", content)
+        protected = []
+        def protect(match):
+            protected.append(match.group(0))
+            return f"SCRUBPROTECTEDTOKEN{len(protected)-1}END"
+        body = re.sub(r"```[\s\S]*?```|`[^`\n]+`|https?://[^\s)<>]+|!?\[[^\]]*\]\([^)]*\)|\b(?:href|src)=[\"'][^\"']*[\"']", protect, body)
+        body = self._remove_watermark_chars(body)
+        body = self._remove_format_control_chars(body)
+        body = self._replace_emdashes(body)
+        body = self._replace_ai_phrases(body)
+        body = self._clean_whitespace(body)
+        for index, value in enumerate(protected):
+            body = body.replace(f"SCRUBPROTECTEDTOKEN{index}END", value)
+        content = frontmatter + body
 
         return content, self.stats
 
@@ -258,31 +266,94 @@ class ContentScrubber:
         return content
 
 
-def scrub_content(content: str, verbose: bool = False) -> str:
+    def _split_markdown_frontmatter(self, content: str) -> Tuple[str, str]:
+        """
+        Split markdown into frontmatter and body.
+
+        Returns:
+            Tuple(frontmatter_with_delimiters, body). If no frontmatter exists,
+            returns ("", content).
+        """
+        match = FRONTMATTER_RE.match(content)
+        if not match:
+            return "", content
+        frontmatter = match.group(1)
+        body = content[len(frontmatter):]
+        return frontmatter, body
+
+
+
+def scrub_content(content: str, verbose: bool = False, mode: str = "markdown") -> str:
     """
     Convenience function to scrub content.
 
     Args:
         content: The text to scrub
         verbose: If True, print statistics
+        mode: "markdown", "code", or "plain". Code mode avoids whitespace normalization.
 
     Returns:
         Cleaned content
     """
     scrubber = ContentScrubber()
-    cleaned_content, stats = scrubber.scrub(content)
+    cleaned_content, stats = scrubber.scrub(content, mode=mode)
 
     if verbose:
         print(f"Content Scrubbing Complete:")
         print(f"  - Unicode watermarks removed: {stats['unicode_removed']}")
         print(f"  - Format-control chars removed: {stats['format_control_removed']}")
         print(f"  - Em-dashes replaced: {stats['emdashes_replaced']}")
-        print(f"  - AI phrases replaced: {stats['ai_phrases_replaced']}")
 
     return cleaned_content
 
 
-def scrub_file(file_path: str, output_path: str = None, verbose: bool = False) -> None:
+def _extract_link_targets(content: str) -> List[str]:
+    """
+    Extract markdown/HTML link targets for integrity checks.
+
+    Captures:
+    - Markdown links: [label](target)
+    - Markdown images: ![alt](target)
+    - HTML/MDX attrs: href="..." and src="..."
+    """
+    targets: List[str] = []
+
+    markdown_link_re = re.compile(r'!?\[[^\]]*]\(([^)]+)\)')
+    html_attr_re = re.compile(r'\b(?:href|src)\s*=\s*["\']([^"\']+)["\']')
+
+    for match in markdown_link_re.finditer(content):
+        raw_target = match.group(1).strip()
+        if raw_target.startswith('<') and raw_target.endswith('>'):
+            raw_target = raw_target[1:-1].strip()
+        # Preserve only the URL/path segment when title text is present.
+        normalized_target = raw_target.split()[0] if raw_target else raw_target
+        targets.append(normalized_target)
+
+    for match in html_attr_re.finditer(content):
+        targets.append(match.group(1).strip())
+
+    return targets
+
+
+def _detect_mode(file_path: str, mode: Optional[str] = None) -> str:
+    if mode in {"markdown", "code", "plain"}:
+        return mode
+
+    suffix = Path(file_path).suffix.lower()
+    if suffix in CODE_SUFFIXES:
+        return "code"
+    if suffix in MARKDOWN_SUFFIXES:
+        return "markdown"
+    return "plain"
+
+
+def scrub_file(
+    file_path: str,
+    output_path: str = None,
+    verbose: bool = False,
+    validate_links: bool = True,
+    mode: Optional[str] = None,
+) -> None:
     """
     Scrub a file and optionally save to a new location.
 
@@ -290,13 +361,22 @@ def scrub_file(file_path: str, output_path: str = None, verbose: bool = False) -
         file_path: Path to file to scrub
         output_path: Path to save cleaned content (if None, overwrites original)
         verbose: If True, print statistics
+        mode: Optional scrub mode override ("markdown", "code", "plain"). Defaults to auto.
     """
     # Read file
     with open(file_path, 'r', encoding='utf-8') as f:
         content = f.read()
+    before_links = _extract_link_targets(content)
 
     # Scrub content
-    cleaned_content = scrub_content(content, verbose=verbose)
+    scrub_mode = _detect_mode(file_path, mode=mode)
+    cleaned_content = scrub_content(content, verbose=verbose, mode=scrub_mode)
+    after_links = _extract_link_targets(cleaned_content)
+
+    if validate_links and before_links != after_links:
+        raise ValueError(
+            "Link integrity check failed: one or more link targets changed during scrubbing."
+        )
 
     # Write file
     output = output_path or file_path

@@ -1,13 +1,32 @@
 {
   "site_domain": "example.com",
   "content": [
-    {"glob": "content/blog/**/*.md*", "page_type": "blog", "strip_prefix": "content/blog", "url_prefix": "/blog"},
-    {"glob": "content/compare/**/*.md*", "page_type": "compare", "strip_prefix": "content/compare", "url_prefix": "/compare"},
-    {"glob": "content/pages/**/*.md*", "page_type": "intent", "strip_prefix": "content/pages", "url_prefix": "/"}
+    {
+      "glob": "content/blog/**/*.md*",
+      "page_type": "blog",
+      "strip_prefix": "content/blog",
+      "url_prefix": "/blog"
+    },
+    {
+      "glob": "content/compare/**/*.md*",
+      "page_type": "compare",
+      "strip_prefix": "content/compare",
+      "url_prefix": "/compare"
+    },
+    {
+      "glob": "content/pages/**/*.md*",
+      "page_type": "intent",
+      "strip_prefix": "content/pages",
+      "url_prefix": "/"
+    }
   ],
   "target_keywords": "context/target-keywords.md",
   "internal_links_map": "context/internal-links-map.md",
   "entity_registry": "context/entity-registry.json",
   "topics_queue": "topics/queue.md",
-  "topics_used": "topics/used.md"
+  "topics_used": "topics/used.md",
+  "known_routes": [
+    "/about",
+    "/pricing"
+  ]
 }

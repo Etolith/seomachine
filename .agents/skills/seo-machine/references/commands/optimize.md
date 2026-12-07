@@ -1,5 +1,12 @@
 # Optimize Command
 
+
+Read [sourcing and GEO review](../sourcing-and-geo.md) for primary-source citations,
+claim-level freshness dates, citation logs and the limits of local answerability
+scores. Use [connected data](../connected-data.md) when working through host
+connectors or an optional installed `treg` CLI. Workspace context and supplied
+facts govern product claims, language and audience.
+
 Use this command to perform a final SEO optimization pass on completed articles before publishing.
 
 ## Usage
@@ -17,7 +24,7 @@ Use this command to perform a final SEO optimization pass on completed articles 
 ### Content Audit
 
 #### Keyword Analysis
-- **Primary Keyword Density**: Check 1-2% density throughout article
+- **Primary Keyword Density**: Check natural query coverage without a density quota
 - **Keyword Placement Check**:
   - [ ] In H1 headline
   - [ ] In first 100 words
@@ -209,7 +216,7 @@ Visual representation of where primary keyword appears:
 ### 7. Final Checklist
 - [ ] Primary keyword in H1
 - [ ] Primary keyword in first 100 words
-- [ ] Primary keyword in 2+ H2 headings
+- [ ] Primary query in one relevant H2/H3 when useful
 - [ ] Keyword density 1-2%
 - [ ] 3-5+ internal links included
 - [ ] 2-3+ external authority links
@@ -266,3 +273,19 @@ Based on optimization score:
 - **Below 70**: Needs work - significant improvements required
 
 This ensures every article meets your company quality standards and SEO best practices before going live.
+
+## Conversion-page internal links
+
+Review commercial, pricing and tool-page owners explicitly. Use
+`seo-graph/scripts/audit_conversion_links.py` with saved graph JSON, page-level GSC
+impressions and owner-supplied target paths. Flag targets with zero or few distinct
+contextual links from high-impression informational pages. Propose topically useful
+source passages and anchors, prioritize reader intent, and report graph coverage
+limits. A weak link count is an editorial opportunity, not proof of lost conversions.
+
+## Local passage review
+
+Use `scripts/audit_content.py ARTICLE --keyword QUERY --output REPORT.json` for
+standalone answer passages, style and readability observations. This already ports
+the source optimize workflow's passage model; use real crawl/source evidence for
+engine-specific assessments rather than the source application's route files.

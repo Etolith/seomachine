@@ -1,0 +1,83 @@
+{
+  "subreddits": [
+    "smallbusiness"
+  ],
+  "keywords": [
+    "inventory",
+    "stock tracking"
+  ],
+  "pain_points": [
+    "struggling",
+    "stuck",
+    "problem",
+    "issue",
+    "help",
+    "cannot",
+    "can't",
+    "how do i"
+  ],
+  "product": {
+    "name": "Example Brand",
+    "description": "Owner-supplied product description",
+    "relevance_keywords": [
+      "stock tracking"
+    ],
+    "disclosure": "Disclosure: I work on Example Brand."
+  },
+  "discovery": {
+    "enabled": false,
+    "audience_keywords": [
+      "small business owners"
+    ],
+    "solution_keywords": [
+      "inventory planning"
+    ],
+    "seed_queries": [
+      "stock tracking"
+    ],
+    "exclude_subreddits": [
+      "announcements"
+    ],
+    "max_subreddits": 15,
+    "min_score": 0.45
+  },
+  "posting_account": {},
+  "rules": {
+    "allow_promo_subreddits": [],
+    "disallow_promo_subreddits": [],
+    "mention_threshold": 0.8
+  },
+  "llm": {
+    "enabled": false,
+    "api_key_env": "OPENAI_API_KEY",
+    "model": "gpt-4.1-mini",
+    "max_input_chars": 2500,
+    "max_output_tokens": 260,
+    "temperature": 0.4,
+    "timeout_sec": 30
+  },
+  "workflow": {
+    "draft_batch_mode": "standard",
+    "humanizer_max_retries": 1
+  },
+  "exclusions": {
+    "exclude_authors": [
+      "AutoModerator"
+    ],
+    "exclude_terms": [
+      "discount",
+      "coupon",
+      "giveaway"
+    ]
+  },
+  "limits": {
+    "posts_per_subreddit": 25,
+    "comments_per_subreddit": 25,
+    "search_results": 25,
+    "max_item_age_hours": 48
+  },
+  "runtime": {
+    "state_path": "output/reddit-monitor/state.json",
+    "cache_dir": "output/reddit-monitor/cache"
+  }
+}

@@ -1,5 +1,12 @@
 # Research Command
 
+
+Read [sourcing and GEO review](../sourcing-and-geo.md) for primary-source citations,
+claim-level freshness dates, citation logs and the limits of local answerability
+scores. Use [connected data](../connected-data.md) when working through host
+connectors or an optional installed `treg` CLI. Workspace context and supplied
+facts govern product claims, language and audience.
+
 Use this command to conduct comprehensive SEO keyword research and competitive analysis before writing new content.
 
 ## Usage
@@ -128,3 +135,16 @@ The research brief serves as the foundation for:
 3. Checklist to ensure all competitive gaps are addressed
 
 This ensures every article is built on solid SEO research and strategic competitive positioning.
+
+## Competitor top pages
+
+Run `<skill>/scripts/preflight.py` first. Use
+`python3 <skill>/scripts/run_competitor_top_pages.py --competitor competitor.example --dry-run`
+for the bounded cost plan. The helper uses the budget-aware DataForSEO client;
+`--enable-paid` requires an approved allowance, configured environment gate and
+current `--pricing-as-of` / `--estimate-per-request-usd` values. Use repeatable
+`--content-glob` inputs and `--output-dir` for the workspace's actual content.
+Reports preserve provider estimated organic traffic, ranking distribution,
+captured share within each sampled competitor and probable local content overlap.
+Estimated traffic is not measured analytics; a lexical overlap is not proven intent
+ownership. Verify live pages and query intent before recommending a new page.

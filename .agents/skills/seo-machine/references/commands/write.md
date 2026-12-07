@@ -1,5 +1,12 @@
 # Write Command
 
+
+Read [sourcing and GEO review](../sourcing-and-geo.md) for primary-source citations,
+claim-level freshness dates, citation logs and the limits of local answerability
+scores. Use [connected data](../connected-data.md) when working through host
+connectors or an optional installed `treg` CLI. Workspace context and supplied
+facts govern product claims, language and audience.
+
 Use this command to create comprehensive, SEO-optimized long-form blog content.
 
 ## Usage
@@ -84,7 +91,7 @@ This gets pulled into AI-generated summaries and helps both AI and human readers
 - **Logical Flow**: Organize sections in clear, progressive order
 - **H2 Sections**: 4-7 main sections covering comprehensive topic scope
 - **H3 Subsections**: Break complex sections into digestible pieces
-- **Keyword Integration**: Use primary keyword 1-2% density, variations throughout
+- **Keyword Integration**: Use primary keyword and variations naturally
 - **Depth**: Provide thorough, actionable information at each point
 - **Data**: Reference statistics and studies to support claims
 - **Visuals**: Note where images, screenshots, or graphics enhance understanding
@@ -203,7 +210,7 @@ Word Count: [actual word count]
 ### 3. SEO Checklist
 - [ ] Primary keyword in H1
 - [ ] Primary keyword in first 100 words
-- [ ] Primary keyword in 2+ H2 headings
+- [ ] Primary query in one relevant H2/H3 when useful
 - [ ] Keyword density 1-2%
 - [ ] 3-5+ internal links included
 - [ ] 2-3 external authority links

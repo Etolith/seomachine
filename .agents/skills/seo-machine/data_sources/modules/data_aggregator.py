@@ -5,6 +5,7 @@ Combines data from multiple sources (GA4, GSC, DataForSEO) for comprehensive ana
 """
 
 import os
+from pathlib import Path
 from typing import Dict, List, Optional, Any
 from datetime import datetime
 from dotenv import load_dotenv
@@ -12,13 +13,15 @@ from dotenv import load_dotenv
 try:
     from .google_analytics import GoogleAnalytics
     from .google_search_console import GoogleSearchConsole
-    from .dataforseo import DataForSEO
+    from .dataforseo_audit import DataForSEO
+    from .seo_opportunities import SEOOpportunityWorkflow
     from .exa_search import ExaSearch
 except ImportError:
     # Fallback for direct execution
     from google_analytics import GoogleAnalytics
     from google_search_console import GoogleSearchConsole
-    from dataforseo import DataForSEO
+    from dataforseo_audit import DataForSEO
+    from seo_opportunities import SEOOpportunityWorkflow
     from exa_search import ExaSearch
 
 
@@ -27,35 +30,68 @@ class DataAggregator:
     Aggregates data from multiple sources for comprehensive content analysis
     """
 
-    def __init__(self):
+    def __init__(
+        self,
+        *,
+        allow_paid_dataforseo: bool = False,
+        dataforseo_budget_usd: Optional[float] = None,
+        dataforseo_options: Optional[Dict[str, Any]] = None,
+    ):
         """Initialize all data source clients"""
-        load_dotenv('data_sources/config/.env')
+        root = Path.cwd().resolve()
+        load_dotenv(root / '.env', override=False)
+        load_dotenv(root / 'config' / '.env', override=False)
 
+        for key in ('GSC_CREDENTIALS_PATH', 'GA4_CREDENTIALS_PATH'):
+            raw_path = os.getenv(key)
+            if not raw_path:
+                continue
+            resolved = Path(raw_path).expanduser()
+            if not resolved.is_absolute():
+                resolved = root / resolved
+            os.environ[key] = str(resolved.resolve())
+
+        self.provider_status: Dict[str, Dict[str, Any]] = {}
         try:
             self.ga = GoogleAnalytics()
         except Exception as e:
-            print(f"Warning: Google Analytics not configured: {e}")
             self.ga = None
+            self.provider_status['ga4'] = {'status': 'unavailable', 'error': str(e)}
+        else:
+            self.provider_status['ga4'] = {'status': 'configured'}
 
         try:
             self.gsc = GoogleSearchConsole()
         except Exception as e:
-            print(f"Warning: Google Search Console not configured: {e}")
             self.gsc = None
+            self.provider_status['gsc'] = {'status': 'unavailable', 'error': str(e)}
+        else:
+            self.provider_status['gsc'] = {'status': 'configured'}
 
         try:
-            self.dfs = DataForSEO()
+            options = dict(dataforseo_options or {})
+            self.dfs = DataForSEO(
+                allow_paid=allow_paid_dataforseo,
+                budget_usd=dataforseo_budget_usd,
+                **options,
+            )
         except Exception as e:
-            print(f"Warning: DataForSEO not configured: {e}")
             self.dfs = None
+            self.provider_status['dataforseo'] = {'status': 'unavailable', 'error': str(e)}
+        else:
+            config = self.dfs.public_config()
+            self.provider_status['dataforseo'] = {
+                'status': 'enabled' if config['paid_enabled_for_run'] else 'paid_disabled',
+                'credentials': config['credentials'],
+            }
 
-        # Exa is optional: only enabled when EXA_API_KEY is set and exa-py is installed
         self.exa = None
         if os.getenv("EXA_API_KEY"):
             try:
                 self.exa = ExaSearch()
-            except Exception as e:
-                print(f"Warning: Exa Search not configured: {e}")
+            except Exception as exc:
+                self.provider_status["exa"] = {"status": "unavailable", "error": type(exc).__name__}
+
 
     def get_comprehensive_page_performance(
         self,
@@ -102,18 +138,7 @@ class DataAggregator:
             except Exception as e:
                 result['gsc'] = {'error': str(e)}
 
-        # DataForSEO - Get rankings for top keywords from GSC
-        if self.dfs and result.get('gsc') and result['gsc'].get('top_keywords'):
-            try:
-                top_keywords = [kw['keyword'] for kw in result['gsc']['top_keywords'][:5]]
-                domain = os.getenv('GSC_SITE_URL', '').replace('https://', '').replace('http://', '')
-
-                rankings = self.dfs.get_rankings(domain=domain, keywords=top_keywords)
-                result['dataforseo'] = {
-                    'rankings': rankings
-                }
-            except Exception as e:
-                result['dataforseo'] = {'error': str(e)}
+        result['dataforseo'] = {'status': 'not_requested', 'reason': 'Use generate_seo_opportunities with explicit paid enablement.'}
 
         return result
 
@@ -288,6 +313,165 @@ class DataAggregator:
             })
 
         return recommendations
+
+    def generate_seo_opportunities(self, **options: Any) -> Dict[str, Any]:
+        """Run the bounded GSC-first opportunity workflow."""
+        if not self.gsc:
+            return {
+                'schema_version': 'site-seo-opportunities/v1',
+                'provider_status': self.provider_status,
+                'opportunities': [],
+                'errors': [{'type': 'missing_gsc', 'message': 'Google Search Console is unavailable.'}],
+            }
+        return SEOOpportunityWorkflow(self.gsc, self.dfs).run(**options)
+
+
+    def get_site_health(
+        self,
+        urls_to_inspect: Optional[List[str]] = None,
+        days: int = 30,
+        decay_days_recent: int = 30,
+        decay_days_comparison: int = 90,
+        indexing_max_urls: int = 100,
+        rich_results_max_urls: int = 75,
+        cwv_max_urls: int = 5
+    ) -> Dict[str, Any]:
+        """
+        Run a comprehensive site health check using GSC data.
+
+        Surfaces indexing issues, sitemap problems, keyword cannibalization,
+        content decay, rich result coverage, HTTPS readiness, and Core Web Vitals.
+
+        Args:
+            urls_to_inspect: Optional list of URLs to run through URL Inspection API.
+                             If None, skips URL inspection.
+            days: Days for analytics queries
+            decay_days_recent: Recent period for content decay detection
+            decay_days_comparison: Comparison period for content decay
+            indexing_max_urls: Max URLs used for indexing report sampling
+            rich_results_max_urls: Max URLs used for merchant/product rich result sampling
+            cwv_max_urls: Max URLs sampled for CWV (mobile + desktop)
+
+        Returns:
+            Dict with health check sections
+        """
+        health: Dict[str, Any] = {
+            'generated_at': datetime.now().isoformat(),
+            'indexing_issues': None,
+            'sitemaps': None,
+            'cannibalization': None,
+            'content_decay': None,
+            'performance_by_device': None,
+            'performance_by_country': None,
+            'sitemap_url_inspection': None,
+            'page_indexing_report': None,
+            'merchant_listings': None,
+            'product_snippets': None,
+            'https_report': None,
+            'core_web_vitals': None,
+        }
+
+        if not self.gsc:
+            health["provider_status"] = self.provider_status
+            health["errors"] = [{"type": "missing_gsc", "message": "Google Search Console is unavailable"}]
+            return health
+
+        # URL Inspection
+        if urls_to_inspect:
+            try:
+                health['indexing_issues'] = self.gsc.get_indexing_issues(urls_to_inspect)
+            except Exception as e:
+                health['indexing_issues'] = {'error': str(e)}
+
+        # Sitemaps
+        try:
+            health['sitemaps'] = self.gsc.list_sitemaps()
+        except Exception as e:
+            health['sitemaps'] = {'error': str(e)}
+
+        # Keyword cannibalization
+        try:
+            health['cannibalization'] = self.gsc.get_keyword_cannibalization(days=days)
+        except Exception as e:
+            health['cannibalization'] = {'error': str(e)}
+
+        # Content decay
+        try:
+            health['content_decay'] = self.gsc.get_content_decay(
+                days_recent=decay_days_recent,
+                days_comparison=decay_days_comparison
+            )
+        except Exception as e:
+            health['content_decay'] = {'error': str(e)}
+
+        # Device breakdown
+        try:
+            health['performance_by_device'] = self.gsc.get_performance_by_device(days=days)
+        except Exception as e:
+            health['performance_by_device'] = {'error': str(e)}
+
+        # Country breakdown
+        try:
+            health['performance_by_country'] = self.gsc.get_performance_by_country(days=days)
+        except Exception as e:
+            health['performance_by_country'] = {'error': str(e)}
+
+        # Sitemap-scoped URL Inspection report (legacy alias retained below)
+        try:
+            sitemap_inspection = self.gsc.get_sitemap_url_inspection_report(
+                urls=urls_to_inspect,
+                max_urls=indexing_max_urls
+            )
+            health['sitemap_url_inspection'] = sitemap_inspection
+            health['page_indexing_report'] = sitemap_inspection  # legacy alias
+        except Exception as e:
+            error = {'error': str(e)}
+            health['sitemap_url_inspection'] = error
+            health['page_indexing_report'] = error
+
+        # Merchant listings report
+        try:
+            health['merchant_listings'] = self.gsc.get_merchant_listings_report(
+                days=days,
+                urls=urls_to_inspect,
+                max_urls=rich_results_max_urls
+            )
+        except Exception as e:
+            health['merchant_listings'] = {'error': str(e)}
+
+        # Product snippets report
+        try:
+            health['product_snippets'] = self.gsc.get_product_snippets_report(
+                days=days,
+                urls=urls_to_inspect,
+                max_urls=rich_results_max_urls
+            )
+        except Exception as e:
+            health['product_snippets'] = {'error': str(e)}
+
+        # HTTPS report
+        try:
+            health['https_report'] = self.gsc.get_https_report(
+                days=days,
+                urls=urls_to_inspect,
+                max_urls=indexing_max_urls
+            )
+        except Exception as e:
+            health['https_report'] = {'error': str(e)}
+
+        # Core Web Vitals (mobile + desktop)
+        try:
+            health['core_web_vitals'] = self.gsc.get_core_web_vitals_report(
+                urls=urls_to_inspect,
+                max_urls=cwv_max_urls,
+                include_mobile=True,
+                include_desktop=True
+            )
+        except Exception as e:
+            health['core_web_vitals'] = {'error': str(e)}
+
+        return health
+
 
     def get_priority_queue(
         self,
